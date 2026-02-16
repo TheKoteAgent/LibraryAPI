@@ -1,0 +1,8 @@
+.venv/
+.pulintrc
+pycache/
+.vscode
+.idea
+.env
+media/
+debug.log

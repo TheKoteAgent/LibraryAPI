@@ -1,7 +1,7 @@
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from .models import Author, Book, Borrowing
-from .serializers import AuthorSerializer, BookSerializer, BorrowingSerializer
+from .serializers import AuthorSerializer, BookSerializer, BorrowingSerializer,DetailedBorrowingSerializer, BookListSerializer
 from rest_framework import status
 from django.shortcuts import get_object_or_404
 
@@ -32,7 +32,13 @@ def book_detail(request, pk):
 @api_view(['GET'])
 def borrowing_list(request):
     borrowings = Borrowing.objects.all()
-    serializer = BookSerializer(borrowings, many=True)
+    serializer = DetailedBorrowingSerializer(borrowings, many=True)
+    return Response(serializer.data)
+
+@api_view(['GET'])
+def book_list_simple(request):
+    books = Book.objects.all()
+    serializer = BookListSerializer(books, many=True)
     return Response(serializer.data)
 
 

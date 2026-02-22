@@ -4,36 +4,46 @@ from .models import Author, Book, Borrowing
 from .serializers import AuthorSerializer, BookSerializer, BorrowingSerializer,DetailedBorrowingSerializer, BookListSerializer
 from rest_framework import status
 from django.shortcuts import get_object_or_404
+from rest_framework import generics
+from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny
 
-@api_view(['GET'])
-def author_list(request):
-    authors = Author.objects.all()
-    serializer = AuthorSerializer(authors, many=True)
-    return Response(serializer.data)
+class AuthorListCreateView(generics.ListCreateAPIView):
+    queryset = Author.objects.all()
+    serializer_class = AuthorSerializer
+    def get_permissions(self):
+        if self.request.method == 'POST':
+            return [IsAdminUser]
+        return [AllowAny]
 
-@api_view(['GET'])
-def author_detail(request, pk):
-    author = get_object_or_404(Author, pk=pk)
-    serializer = AuthorSerializer(author)
-    return Response(serializer.data)
+class AuthorDetailedUpdateDestroyView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Author.objects.all()
+    serializer_class = AuthorSerializer
+    def get_permissions(self):
+        if self.request.method in ['PUT', 'PATCH', 'DELETE']:
+            return [IsAdminUser]
+        return [AllowAny]
 
-@api_view(['GET'])
-def book_list(request):
-    books = Book.objects.all()
-    serializer = BookSerializer(books, many=True)
-    return Response(serializer.data)
+class BookListCreateView(generics.ListCreateAPIView):
+    queryset = Book.objects.select_related('author')
+    serializer_class = BookSerializer
+    def get_permissions(self):
+        if self.request.method == 'POST':
+            return [IsAdminUser]
+        return [AllowAny]
 
-@api_view(['GET'])
-def book_detail(request, pk):
-    book = get_object_or_404(Book, pk=pk)
-    serializer = BookSerializer(book)
-    return Response(serializer.data)
+class BookDetailUpdateDestroyView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Book.objects.select_related('author')
+    serializer_class = BookSerializer
+    def get_permissions(self):
+        if self.request.method in ['PUT', 'PATCH', 'DELETE']:
+            return [IsAdminUser]
+        return [AllowAny]
 
-@api_view(['GET'])
-def borrowing_list(request):
-    borrowings = Borrowing.objects.all()
-    serializer = DetailedBorrowingSerializer(borrowings, many=True)
-    return Response(serializer.data)
+class BorrowingListCreateView(generics.ListCreateAPIView):
+    serializer_class = BorrowingSerializer
+    permission_classes = [IsAuthenticated]
+    def get_queryset(self):
+        return Borrowing.objects.prefetch_related('book', 'reader').all()
 
 @api_view(['GET'])
 def book_list_simple(request):
